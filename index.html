@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flemenkçe kelime tekrarı</title>
+<meta name="description" content="Flemenkçe–Türkçe kelime kartları, aralıklı tekrar ve herkesin katkıda bulunduğu ortak kelime havuzu.">
+<meta name="theme-color" content="#1b3a8c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14161a,#eef0f4);--mut:light-dark(#5b6270,#9aa3b2);--or:#ff6b00;--bl:light-dark(#1b3a8c,#2a4fb8);--card:light-dark(#fff4ec,#1a1f29);--line:light-dark(#e4e6ea,#2a303c);--red:#d93a2b;--grn:#0a9a5a;--warn:light-dark(#fff3cd,#3a3010)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--bl);color:#fff;padding:20px 0 70px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800}
+.dir{display:flex;background:rgba(255,255,255,.15);border-radius:12px;padding:3px}
+.dir button{background:none;color:#fff;padding:0 12px}
+.dir button[aria-pressed=true]{background:var(--or)}
+.stats{display:flex;gap:20px;margin-top:14px;flex-wrap:wrap;font-size:14px;opacity:.92}
+.stats b{font-size:22px;display:block;line-height:1.1}
+.net{margin-top:12px;font-size:13px;opacity:.9}
+</style>
+<header><div class="wrap">
+<div><h1>Kelime tekrarı</h1>
+<div class="stats"><div><b id="sRev">–</b>tekrar</div><div><b id="sNew">–</b>yeni (bugün)</div><div><b id="sSeen">–</b>görülen</div><div><b id="sDone">–</b>iyi biliniyor</div></div>
+<div class="net" id="net">Ortak havuza bağlanılıyor…</div></div>
+<div class="dir" role="group" aria-label="Yön"><button id="dNL" aria-pressed="true">NL → TR</button><button id="dTR" aria-pressed="false">TR → NL</button></div>
+</div></header>
+
+<style>
+.stage{margin-top:-52px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;min-height:300px;padding:44px 22px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.08);position:relative;touch-action:pan-y}
+.box{position:absolute;top:14px;left:16px;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;background:var(--bl);color:#fff;border-radius:6px;padding:0 6px;font-weight:600;margin-right:6px}
+.tag.new{background:var(--or)}
+.tag.pool{background:var(--grn)}
+.say{position:absolute;top:6px;right:6px;background:none;color:var(--bl);font-size:14px}
+.w{font-size:clamp(32px,9vw,54px);font-weight:800;line-height:1.08;color:var(--ink);overflow-wrap:anywhere}
+.hint{margin-top:16px;color:var(--mut);font-size:14px}
+.ans{margin-top:18px;padding-top:18px;border-top:2px dashed var(--line);width:100%}
+.ans .t{font-size:clamp(22px,6vw,32px);font-weight:800;color:var(--or)}
+.ans .ex{margin-top:8px;color:var(--mut);font-style:italic}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.grade button{color:#fff;min-height:54px}
+.g0{background:var(--red)}.g1{background:#c97a00}.g2{background:var(--grn)}
+.grade small{display:block;font-weight:400;font-size:12px;opacity:.9;line-height:1}
+.grade[hidden]{display:grid;visibility:hidden}
+.empty .w{font-size:28px}
+</style>
+<main class="wrap stage">
+<div class="card" id="card" tabindex="0" aria-live="polite"></div>
+<div class="grade" id="grade" hidden>
+<button class="g0" data-g="0">Bilmiyorum<small>1 · tekrar</small></button>
+<button class="g1" data-g="1">Zor<small>2 · kısa ara</small></button>
+<button class="g2" data-g="2">Biliyorum<small>3 · uzun ara</small></button>
+</div>
+</main>
+
+<style>
+section{margin-top:36px}
+h2{font-size:22px;margin:0 0 12px;font-weight:800}
+.lvls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lvl{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.lvl:has(input:checked){border-color:var(--or)}
+.lvl b{font-size:18px;display:flex;align-items:center;gap:8px}
+.lvl input{width:20px;height:20px;accent-color:var(--or)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grn)}
+.lvl span{font-size:13px;color:var(--mut)}
+.np{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+select{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){.lvls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="wrap">
+<h2>Seviyeler</h2>
+<div class="lvls" id="lvls"></div>
+<label class="np">Günde yeni kelime:
+<select id="npd"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select></label>
+<p class="note">Yeni kelimeler sırayla gelir: A1, A2, B1, sonra topluluğun eklediği kelimeler. Hazır set temel ve sık kullanılan kelimelerden derlenmiştir; resmî bir sınav listesi değildir.</p>
+</section>
+
+<style>
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input[type=text],input[type=email],input[type=password],input:not([type]){width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+form .full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--or)}
+.pri{background:var(--or);color:#fff}
+.sec{background:var(--line);color:var(--ink)}
+.ok{background:var(--grn);color:#fff}
+.bad{background:var(--red);color:#fff}
+@media(max-width:500px){form.add{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap">
+<h2>Kelime öner</h2>
+<form class="add" id="add">
+<input id="fNL" type="text" placeholder="Flemenkçe (ör. de fiets)" required autocomplete="off" maxlength="80">
+<input id="fTR" type="text" placeholder="Türkçe (ör. bisiklet)" required autocomplete="off" maxlength="120">
+<input id="fEx" type="text" class="full" placeholder="Örnek cümle (isteğe bağlı)" autocomplete="off" maxlength="200">
+<label class="chk full"><input type="checkbox" id="fPool" checked> Herkesin faydalanması için ortak havuza da öner</label>
+<button class="pri full" type="submit" id="fBtn">Ekle</button>
+</form>
+<p class="note" id="mine">Kelime hemen kendi kartlarınıza eklenir. Ortak havuza önerdikleriniz yönetici onayından sonra herkese gider.</p>
+</section>
+
+<style>
+.filt{display:flex;gap:10px}.filt input{flex:1}
+.list{list-style:none;padding:0;margin:12px 0 0}
+.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.list .nl{font-weight:600;flex:1}
+.list .tr{flex:1;color:var(--mut)}
+.list .l{font-size:12px;color:var(--mut);width:64px}
+.lv{display:inline-flex;gap:3px}.lv i{width:6px;height:14px;border-radius:2px;background:var(--line)}.lv i.on{background:var(--grn)}
+.del,.unpool{background:none;color:var(--mut);padding:0 8px;min-width:44px}
+.unpool{color:var(--red);font-size:13px}
+.more{color:var(--mut);font-size:14px;padding:10px 0}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:12px;padding:10px;font:14px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);margin-top:10px}
+@media(max-width:500px){.list .l{display:none}}
+</style>
+<section class="wrap">
+<h2>Kelimelerim</h2>
+<div class="filt"><input id="q" type="text" placeholder="Ara…" autocomplete="off"><select id="ql" aria-label="Seviye"><option value="">Tümü</option><option>A1</option><option>A2</option><option>B1</option><option value="Topluluk">Topluluk</option><option value="Kendi">Benim</option></select></div>
+<ul class="list" id="list"></ul>
+<div class="tools">
+<button class="sec" id="exp">Yedeği kopyala</button>
+<button class="sec" id="impT">Yedekten yükle</button>
+<button class="sec" id="reset">İlerlemeyi sıfırla</button>
+</div>
+<div id="impBox" hidden>
+<textarea id="impTxt" placeholder="Kopyaladığınız yedeği buraya yapıştırın"></textarea>
+<button class="pri" id="imp">Yükle</button>
+</div>
+<p class="note" id="msg">İlerlemeniz bu tarayıcıda saklanır. Başka cihaza geçmek için “Yedeği kopyala” kullanın.</p>
+</section>
+
+<style>
+.admin{border:2px solid var(--or);border-radius:16px;padding:16px}
+.pend{list-style:none;padding:0;margin:0}
+.pend li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pend input{min-height:40px!important;padding:6px 10px!important}
+.pend .dup{grid-column:1/-1;font-size:13px;color:var(--red)}
+@media(max-width:600px){.pend li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pend li input:nth-child(3){grid-column:1/-1}}
+.login{display:grid;gap:10px;max-width:420px}
+footer{padding:40px 0 60px;font-size:13px;color:var(--mut)}
+footer button{background:none;color:var(--mut);text-decoration:underline;padding:0;min-height:44px}
+</style>
+<section class="wrap" id="adminSec" hidden>
+<div class="admin">
+<h2>Yönetici: onay bekleyen öneriler</h2>
+<p class="note" id="pendInfo">Yükleniyor…</p>
+<ul class="pend" id="pend"></ul>
+<div class="tools"><button class="sec" id="pendRefresh">Yenile</button><button class="sec" id="logout">Çıkış yap</button></div>
+<p class="note">Onaylamadan önce kelimeyi ve çeviriyi düzeltebilirsiniz. Onaylanan kelime bir sonraki açılışta herkesin kartlarına “Topluluk” seviyesinde gelir. Havuzdaki bir kelimeyi kaldırmak için “Kelimelerim” listesinde “Havuzdan kaldır”ı kullanın.</p>
+</div>
+</section>
+
+<section class="wrap" id="loginSec" hidden>
+<h2>Yönetici girişi</h2>
+<form class="login" id="login">
+<input id="lEmail" type="email" placeholder="E-posta" autocomplete="username" required>
+<input id="lPass" type="password" placeholder="Şifre" autocomplete="current-password" required>
+<button class="pri" type="submit">Giriş yap</button>
+<p class="note" id="lMsg"></p>
+</form>
+</section>
+
+<footer><div class="wrap">Flemenkçe–Türkçe kelime tekrarı · <button id="adminLink" type="button" hidden>Yönetici girişi</button></div></footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+const DATA={
+A1:`de man|adam
+de vrouw|kadın
+het kind|çocuk
+de jongen|erkek çocuk
+het meisje|kız çocuk
+de vader|baba
+de moeder|anne
+de broer|erkek kardeş
+de zus|kız kardeş
+de ouders|anne baba
+de familie|aile
+de vriend|arkadaş (erkek)
+de vriendin|arkadaş (kız)
+de naam|isim
+het huis|ev
+de kamer|oda
+de keuken|mutfak
+de badkamer|banyo
+de slaapkamer|yatak odası
+de tuin|bahçe
+de deur|kapı
+het raam|pencere
+de tafel|masa
+de stoel|sandalye
+het bed|yatak
+de kast|dolap
+de straat|sokak
+de stad|şehir
+het dorp|köy
+het land|ülke
+de winkel|dükkân
+de supermarkt|süpermarket
+de school|okul
+het werk|iş
+het station|istasyon
+de trein|tren
+de bus|otobüs
+de auto|araba
+de fiets|bisiklet
+het vliegtuig|uçak
+de tijd|zaman
+de dag|gün
+de week|hafta
+de maand|ay
+het jaar|yıl
+het uur|saat (süre)
+de minuut|dakika
+vandaag|bugün
+morgen|yarın
+gisteren|dün
+de ochtend|sabah
+de middag|öğleden sonra
+de avond|akşam
+de nacht|gece
+maandag|pazartesi
+dinsdag|salı
+woensdag|çarşamba
+donderdag|perşembe
+vrijdag|cuma
+zaterdag|cumartesi
+zondag|pazar
+het eten|yemek (isim)
+het water|su
+de koffie|kahve
+de thee|çay
+de melk|süt
+het brood|ekmek
+de kaas|peynir
+het ei|yumurta
+het vlees|et
+de vis|balık
+de groente|sebze
+het fruit|meyve
+de appel|elma
+de aardappel|patates
+de rijst|pirinç
+de suiker|şeker
+het zout|tuz
+het ontbijt|kahvaltı
+de lunch|öğle yemeği
+het avondeten|akşam yemeği
+het geld|para
+de prijs|fiyat
+het boek|kitap
+de pen|tükenmez kalem
+het papier|kâğıt
+de telefoon|telefon
+de computer|bilgisayar
+de taal|dil
+het woord|kelime
+de vraag|soru
+het antwoord|cevap
+het hoofd|baş
+de hand|el
+de voet|ayak
+het oog|göz
+de mond|ağız
+de kleren|kıyafetler
+de jas|mont, ceket
+de schoen|ayakkabı
+de hond|köpek
+de kat|kedi
+het weer|hava (durumu)
+de zon|güneş
+de regen|yağmur
+de wind|rüzgâr
+koud|soğuk
+warm|sıcak
+groot|büyük
+klein|küçük
+goed|iyi
+slecht|kötü
+mooi|güzel
+nieuw|yeni
+oud|eski, yaşlı
+jong|genç
+lang|uzun
+kort|kısa
+duur|pahalı
+goedkoop|ucuz
+snel|hızlı
+langzaam|yavaş
+makkelijk|kolay
+moeilijk|zor
+blij|mutlu, sevinçli
+moe|yorgun
+ziek|hasta
+rood|kırmızı
+blauw|mavi
+groen|yeşil
+geel|sarı
+wit|beyaz
+zwart|siyah
+een|bir
+twee|iki
+drie|üç
+vier|dört
+vijf|beş
+zes|altı
+zeven|yedi
+acht|sekiz
+negen|dokuz
+tien|on
+twintig|yirmi
+honderd|yüz
+duizend|bin
+zijn|olmak
+hebben|sahip olmak
+gaan|gitmek
+komen|gelmek
+doen|yapmak
+maken|yapmak, üretmek
+eten|yemek (fiil)
+drinken|içmek
+slapen|uyumak
+werken|çalışmak
+wonen|oturmak, yaşamak (bir yerde)
+spreken|konuşmak
+praten|sohbet etmek
+zeggen|söylemek
+vragen|sormak
+lezen|okumak
+schrijven|yazmak
+luisteren|dinlemek
+kijken|bakmak, izlemek
+zien|görmek
+horen|duymak
+weten|bilmek
+kennen|tanımak
+willen|istemek
+kunnen|-ebilmek
+moeten|zorunda olmak
+mogen|-e izni olmak
+kopen|satın almak
+betalen|ödemek
+lopen|yürümek
+fietsen|bisiklete binmek
+rijden|(araç) sürmek
+staan|ayakta durmak
+zitten|oturmak
+liggen|yatmak, uzanmak
+leren|öğrenmek
+helpen|yardım etmek
+koken|yemek pişirmek
+wachten|beklemek
+beginnen|başlamak
+stoppen|durmak, bırakmak
+open|açık
+dicht|kapalı
+hier|burada
+daar|orada
+nu|şimdi
+altijd|her zaman
+nooit|asla
+vaak|sık sık
+soms|bazen
+ook|de, da (ayrıca)
+niet|değil
+geen|hiç (yok)
+ja|evet
+nee|hayır
+alstublieft|lütfen (resmî)
+dank je wel|çok teşekkürler
+hallo|merhaba
+tot ziens|görüşürüz
+wat|ne
+wie|kim
+waar|nerede
+wanneer|ne zaman
+waarom|neden
+hoe|nasıl
+hoeveel|ne kadar, kaç
+links|sol
+rechts|sağ
+rechtdoor|dümdüz
+veel|çok
+weinig|az
+met|ile
+zonder|-sız, olmadan
+in|içinde
+op|üstünde
+onder|altında
+naast|yanında
+voor|önünde; için
+achter|arkasında`,
+A2:`de buurman|komşu (erkek)
+de buurt|mahalle
+de collega|iş arkadaşı
+de baas|patron
+de klant|müşteri
+de dokter|doktor
+de huisarts|aile hekimi
+het ziekenhuis|hastane
+de apotheek|eczane
+het medicijn|ilaç
+de afspraak|randevu
+de pijn|ağrı
+de gezondheid|sağlık
+het lichaam|vücut
+de buik|karın
+de rug|sırt
+de arm|kol
+het been|bacak
+de tand|diş
+het haar|saç
+de gemeente|belediye
+het formulier|form
+de brief|mektup
+de post|posta
+het adres|adres
+de huur|kira
+het appartement|daire
+de verwarming|ısıtma, kalorifer
+de rekening|fatura, hesap
+de bank|banka; kanepe
+de pinpas|banka kartı
+de kassa|kasa
+de korting|indirim
+de aanbieding|kampanya
+de markt|pazar (yeri)
+de bakker|fırıncı
+het restaurant|restoran
+de fles|şişe
+het glas|bardak
+het bord|tabak
+het mes|bıçak
+de vork|çatal
+de lepel|kaşık
+de soep|çorba
+de kip|tavuk
+de boter|tereyağı
+de saus|sos
+het kaartje|bilet
+de reis|seyahat
+de vakantie|tatil
+het hotel|otel
+de koffer|bavul
+het paspoort|pasaport
+de grens|sınır
+de zee|deniz
+het strand|plaj
+het bos|orman
+de rivier|nehir
+de boom|ağaç
+de bloem|çiçek
+de lucht|hava; gökyüzü
+de sneeuw|kar
+het seizoen|mevsim
+de lente|ilkbahar
+de zomer|yaz
+de herfst|sonbahar
+de winter|kış
+de verjaardag|doğum günü
+het feest|parti, kutlama
+het cadeau|hediye
+de muziek|müzik
+de film|film
+de sport|spor
+het spel|oyun
+de hobby|hobi
+de krant|gazete
+het nieuws|haberler
+het bericht|mesaj
+de foto|fotoğraf
+de les|ders
+de cursus|kurs
+de leraar|öğretmen
+de student|üniversite öğrencisi
+het examen|sınav
+de fout|hata
+de zin|cümle; istek
+het probleem|sorun
+de oplossing|çözüm
+het idee|fikir
+de mening|görüş, fikir
+het plan|plan
+de keer|kez, defa
+het begin|başlangıç
+het einde|son
+de kant|taraf
+het midden|orta
+de hoek|köşe
+de weg|yol
+de brug|köprü
+het plein|meydan
+het centrum|merkez
+de halte|durak
+het perron|peron
+de vertraging|gecikme
+de file|trafik sıkışıklığı
+de kleur|renk
+de maat|beden, ölçü
+de broek|pantolon
+het overhemd|gömlek
+de jurk|elbise
+de trui|kazak
+druk|kalabalık, yoğun
+rustig|sakin
+vol|dolu
+leeg|boş
+schoon|temiz
+vies|kirli
+lekker|lezzetli
+vriendelijk|nazik
+aardig|hoş, cana yakın
+boos|kızgın
+bang|korkmuş
+verdrietig|üzgün
+zeker|emin
+belangrijk|önemli
+gezellig|keyifli, samimi
+handig|kullanışlı
+gratis|bedava
+genoeg|yeterli
+precies|tam olarak
+misschien|belki
+eigenlijk|aslında
+meestal|genellikle
+al|zaten
+nog|hâlâ; daha
+pas|ancak, henüz
+later|daha sonra
+vroeg|erken
+laat|geç
+straks|birazdan
+binnen|içeride
+buiten|dışarıda
+boven|yukarıda
+beneden|aşağıda
+dichtbij|yakın
+ver|uzak
+samen|birlikte
+alleen|yalnız; sadece
+bijna|neredeyse
+heel|çok; bütün
+erg|çok; kötü
+een beetje|biraz
+want|çünkü (ana cümle)
+omdat|çünkü (yan cümle)
+maar|ama
+dus|yani, bu yüzden
+als|eğer; -dığında
+toen|o zaman; -dığı zaman
+bellen|telefon etmek
+sturen|göndermek
+ontvangen|teslim almak
+krijgen|almak, edinmek
+geven|vermek
+nemen|almak
+brengen|getirmek, götürmek
+halen|gidip almak
+zoeken|aramak
+vinden|bulmak; düşünmek
+verliezen|kaybetmek
+vergeten|unutmak
+onthouden|aklında tutmak
+denken|düşünmek
+begrijpen|anlamak
+geloven|inanmak
+hopen|ummak
+proberen|denemek
+oefenen|alıştırma yapmak
+herhalen|tekrar etmek
+uitleggen|açıklamak
+antwoorden|cevap vermek
+openen|açmak
+sluiten|kapatmak
+wassen|yıkamak
+douchen|duş almak
+opstaan|kalkmak
+verhuizen|taşınmak
+huren|kiralamak
+verkopen|satmak
+kosten|mal olmak, tutmak
+verdienen|kazanmak (para)
+sparen|biriktirmek
+reizen|seyahat etmek
+vertrekken|ayrılmak, kalkmak
+aankomen|varmak
+instappen|binmek
+uitstappen|inmek
+overstappen|aktarma yapmak
+afspreken|buluşmak, sözleşmek
+uitnodigen|davet etmek
+feliciteren|tebrik etmek
+dansen|dans etmek
+zingen|şarkı söylemek
+spelen|oynamak
+zwemmen|yüzmek
+wandelen|yürüyüş yapmak
+lachen|gülmek
+huilen|ağlamak
+voelen|hissetmek
+ruiken|koklamak
+proeven|tatmak
+gebruiken|kullanmak
+veranderen|değiştirmek
+gebeuren|olmak, meydana gelmek
+blijven|kalmak
+worden|olmak (hâline gelmek)`,
+B1:`de ervaring|deneyim
+de opleiding|eğitim (meslek)
+de sollicitatie|iş başvurusu
+solliciteren|işe başvurmak
+het sollicitatiegesprek|iş görüşmesi
+het contract|sözleşme
+het salaris|maaş
+de werkgever|işveren
+de werknemer|çalışan
+de vergadering|toplantı
+de ontwikkeling|gelişme
+de verantwoordelijkheid|sorumluluk
+de maatschappij|toplum
+de regering|hükümet
+de politiek|siyaset
+de verkiezing|seçim (oylama)
+de wet|kanun
+de regel|kural
+de plicht|görev, yükümlülük
+de belasting|vergi
+de verzekering|sigorta
+de toeslag|ödenek, yardım
+de uitkering|sosyal yardım
+de vergunning|izin belgesi
+de inburgering|uyum (entegrasyon)
+de cultuur|kültür
+de gewoonte|alışkanlık
+de traditie|gelenek
+het geloof|inanç, din
+de mogelijkheid|imkân
+de kans|şans, fırsat
+de keuze|seçim, tercih
+de beslissing|karar
+de reden|sebep
+het gevolg|sonuç
+de oorzaak|neden
+het voordeel|avantaj
+het nadeel|dezavantaj
+het verschil|fark
+de vergelijking|karşılaştırma
+het onderwerp|konu
+de informatie|bilgi
+de kennis|bilgi birikimi
+de vaardigheid|beceri
+het doel|hedef
+de toekomst|gelecek
+het verleden|geçmiş
+de gebeurtenis|olay
+de situatie|durum
+de omgeving|çevre
+het milieu|doğal çevre
+de natuur|doğa
+het klimaat|iklim
+de energie|enerji
+het afval|çöp, atık
+de vervuiling|kirlilik
+de samenleving|toplum
+de bevolking|nüfus
+de inwoner|sakin
+de buitenlander|yabancı
+de nationaliteit|uyruk
+de relatie|ilişki
+het huwelijk|evlilik
+de scheiding|boşanma
+de opvoeding|çocuk yetiştirme
+het gevoel|his, duygu
+de angst|korku
+de zorg|endişe; bakım
+het vertrouwen|güven
+de hoop|umut
+het geduld|sabır
+de moeite|zahmet, çaba
+de klacht|şikâyet
+het advies|tavsiye
+de hulp|yardım
+het gesprek|konuşma, görüşme
+de discussie|tartışma
+het voorstel|öneri
+de ruzie|kavga
+het ongeluk|kaza
+de schade|hasar
+de politie|polis
+de brandweer|itfaiye
+het gevaar|tehlike
+de veiligheid|güvenlik
+de hoeveelheid|miktar
+het aantal|sayı, adet
+de helft|yarı
+het deel|parça, bölüm
+de manier|yol, tarz
+het resultaat|sonuç
+de kwaliteit|kalite
+de waarde|değer
+de kosten|masraflar
+de schuld|borç; suç
+het bedrijf|şirket
+de winst|kâr
+het verlies|kayıp, zarar
+de economie|ekonomi
+de reclame|reklam
+het abonnement|abonelik
+de voorwaarde|koşul
+de aanvraag|başvuru
+het bewijs|kanıt, belge
+de handtekening|imza
+de levering|teslimat
+het pakket|paket
+de bestelling|sipariş
+bestellen|sipariş vermek
+leveren|teslim etmek
+aanvragen|başvurmak
+invullen|doldurmak (form)
+ondertekenen|imzalamak
+regelen|ayarlamak, halletmek
+organiseren|düzenlemek
+beslissen|karar vermek
+kiezen|seçmek
+vergelijken|karşılaştırmak
+beschrijven|tarif etmek, betimlemek
+bespreken|görüşmek, konuşmak
+overleggen|danışmak
+voorstellen|önermek; tanıtmak
+aanraden|tavsiye etmek
+waarschuwen|uyarmak
+klagen|şikâyet etmek
+beloven|söz vermek
+toestaan|izin vermek
+verbieden|yasaklamak
+weigeren|reddetmek
+accepteren|kabul etmek
+ontwikkelen|geliştirmek
+verbeteren|iyileştirmek
+groeien|büyümek
+stijgen|yükselmek
+dalen|düşmek, inmek
+toenemen|artmak
+afnemen|azalmak
+bereiken|ulaşmak
+ontdekken|keşfetmek
+onderzoeken|araştırmak
+bewijzen|kanıtlamak
+herkennen|tanımak (yeniden)
+vermijden|kaçınmak
+voorkomen|önlemek
+beschermen|korumak
+zorgen voor|bakmak, ilgilenmek
+ondersteunen|desteklemek
+deelnemen|katılmak
+meedoen|katılmak (bir şeye)
+bijdragen|katkıda bulunmak
+vertrouwen|güvenmek
+twijfelen|şüphe etmek
+zich herinneren|hatırlamak
+zich voorbereiden|hazırlanmak
+zich aanmelden|kaydolmak
+afhangen van|-e bağlı olmak
+bestaan|var olmak
+ontstaan|ortaya çıkmak
+verdwijnen|kaybolmak
+mislukken|başarısız olmak
+lukken|başarılı olmak (iş)
+slagen|geçmek (sınav)
+zakken|kalmak (sınavda)
+verwachten|beklemek (ummak)
+noemen|adlandırmak
+betekenen|anlamına gelmek
+vertalen|çevirmek
+beïnvloeden|etkilemek
+mogelijk|mümkün
+onmogelijk|imkânsız
+noodzakelijk|zorunlu, gerekli
+nodig|gerekli
+duidelijk|açık, net
+ingewikkeld|karmaşık
+eenvoudig|basit
+geschikt|uygun
+bekend|tanınmış, bilinen
+onbekend|bilinmeyen
+beroemd|ünlü
+gewoon|sıradan; sadece
+bijzonder|özel
+vreemd|garip; yabancı
+eerlijk|dürüst, adil
+tevreden|memnun
+teleurgesteld|hayal kırıklığına uğramış
+zenuwachtig|gergin
+trots|gururlu
+jaloers|kıskanç
+verantwoordelijk|sorumlu
+zelfstandig|bağımsız
+betrouwbaar|güvenilir
+gezond|sağlıklı
+ongezond|sağlıksız
+gevaarlijk|tehlikeli
+veilig|güvenli
+openbaar|kamuya açık
+persoonlijk|kişisel
+algemeen|genel
+officieel|resmî
+tijdelijk|geçici
+vast|sabit, kalıcı
+verplicht|zorunlu
+vrijwillig|gönüllü
+blijkbaar|görünüşe göre
+waarschijnlijk|muhtemelen
+natuurlijk|tabii ki; doğal
+helaas|maalesef
+gelukkig|neyse ki; mutlu
+toch|yine de
+juist|tam da; doğru
+zelfs|bile
+ongeveer|yaklaşık
+tenminste|en azından
+inmiddels|bu arada, artık
+onlangs|geçenlerde
+binnenkort|yakında
+tegelijk|aynı anda
+daarom|bu yüzden
+hoewel|-e rağmen (bağlaç)
+terwijl|-iken
+zodat|böylece
+nadat|-dıktan sonra
+voordat|-meden önce
+sinds|-den beri
+tijdens|sırasında
+volgens|-e göre
+ondanks|-e rağmen (edat)
+behalve|hariç`};
+{
+const KEY='nl-tr-kelimeler-v1';
+const SEEDV=2;
+const STEPS=[0,1,3,7,14,30];
+const LV=['A1','A2','B1','Topluluk'];
+const LVNAME={A1:'A1',A2:'A2',B1:'B1',Topluluk:'Topluluk',Kendi:'Benim'};
+const dnum=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const today=()=>dnum(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dnum(d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sid=w=>String(w.id);
+const firstSeed=[['de ramp','felaket, afet','Het was een ramp!'],['de berg','dağ','De berg is hoog.'],['heerlijk','nefis, harika','Het eten is heerlijk!'],['de dijk','set, bent','Langs de dijk fietsen.'],['bouwen','inşa etmek','Ze bouwen een nieuwe brug.'],['schoonmaken','temizlemek','Ik maak het huis schoon.']];
+
+// ---------- Yerel durum ----------
+let st={dir:'nl',words:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.words))st=s}catch(e){}
+function normalize(){
+  st.levels=Object.assign({A1:true,A2:true,B1:true,Topluluk:true},st.levels||{});
+  st.npd=st.npd||15;
+  st.hiddenPool=Array.isArray(st.hiddenPool)?st.hiddenPool:[];
+  if(!st.words.length)st.words=firstSeed.map((w,i)=>({id:Date.now()+i,nl:w[0],tr:w[1],ex:w[2],box:0,due:today(),seen:true,lvl:'Kendi'}));
+  st.words.forEach(w=>{if(w.seen===undefined)w.seen=true;if(!LVNAME[w.lvl])w.lvl='Kendi'});
+  if((st.seedV||0)<SEEDV){
+    const have=new Set(st.words.map(w=>w.nl.toLowerCase()));let id=Date.now()+100;
+    ['A1','A2','B1'].forEach(l=>DATA[l].split('\n').forEach(line=>{const [nl,tr]=line.split('|');if(!nl||!tr||have.has(nl.toLowerCase()))return;have.add(nl.toLowerCase());st.words.push({id:id++,nl,tr,ex:'',box:0,due:0,seen:false,lvl:l})}));
+    st.seedV=SEEDV;
+  }
+}
+normalize();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+save();
+
+// ---------- Tekrar mantığı ----------
+let cur=null,shown=false,again=[];
+const on=w=>w.lvl==='Kendi'||st.levels[w.lvl];
+function newLeft(){if(st.newDay!==today()){st.newDay=today();st.newCount=0}return Math.max(0,st.npd-st.newCount)}
+function reviews(){const t=today();return st.words.filter(w=>w.seen&&w.due<=t&&on(w))}
+function newOnes(){const n=newLeft();if(!n)return[];const r=[];for(const l of LV){if(!st.levels[l])continue;for(const w of st.words){if(r.length>=n)return r;if(!w.seen&&w.lvl===l)r.push(w)}}return r}
+function pick(){
+  const r=reviews().filter(w=>!again.includes(w));
+  if(r.length){cur=r[Math.floor(Math.random()*r.length)];return}
+  const n=newOnes();if(n.length){cur=n[0];return}
+  cur=again.length?again.shift():null;
+}
+function refreshCur(){
+  again=again.filter(w=>st.words.includes(w));
+  if(cur&&st.words.includes(cur)&&on(cur))return;
+  shown=false;pick();
+}
+const front=w=>st.dir==='nl'?w.nl:w.tr;
+const back=w=>st.dir==='nl'?w.tr:w.nl;
+
+// ---------- Çizim ----------
+function renderCard(){
+  const c=$('card');
+  if(!cur){c.classList.add('empty');c.innerHTML='<div class="w">Bugünlük bitti 🎉</div><div class="hint">Yarın yeni kelimeler ve tekrarlar gelecek. İsterseniz günlük yeni kelime sayısını artırabilirsiniz.</div>';$('grade').hidden=true;return}
+  c.classList.remove('empty');
+  const lv=cur.lvl;
+  const tag=`<span class="tag${lv==='Topluluk'?' pool':''}">${esc(LVNAME[lv]||lv)}</span>`+(cur.seen?`Seviye ${cur.box+1}/6`:'<span class="tag new">Yeni</span>');
+  c.innerHTML=`<span class="box">${tag}</span><button class="say" id="say" type="button" aria-label="Seslendir">🔊 dinle</button><div class="w">${esc(front(cur))}</div>`+
+   (shown?`<div class="ans"><div class="t">${esc(back(cur))}</div>${cur.ex?`<div class="ex">${esc(cur.ex)}</div>`:''}</div><div class="hint">Telefonda: sağa kaydır = Biliyorum, sola = Bilmiyorum</div>`:'<div class="hint">Anlamını düşünün, sonra karta dokunun</div>');
+  $('grade').hidden=!shown;
+}
+function renderStats(){
+  $('sRev').textContent=reviews().length;
+  $('sNew').textContent=newOnes().length;
+  $('sSeen').textContent=st.words.filter(w=>w.seen).length;
+  $('sDone').textContent=st.words.filter(w=>w.box>=3).length;
+}
+function renderLevels(){
+  $('lvls').innerHTML=LV.map(l=>{const a=st.words.filter(w=>w.lvl===l),s=a.filter(w=>w.seen).length,p=a.length?Math.round(s/a.length*100):0;
+    return `<label class="lvl"><b><input type="checkbox" data-l="${l}" ${st.levels[l]?'checked':''}>${esc(LVNAME[l])}</b><div class="bar"><i style="width:${p}%"></i></div><span>${s} / ${a.length} görüldü</span></label>`}).join('');
+}
+function renderList(){
+  const q=$('q').value.trim().toLowerCase(),ql=$('ql').value;
+  const ws=st.words.filter(w=>(!ql||w.lvl===ql)&&(!q||(w.nl+' '+w.tr).toLowerCase().includes(q)));
+  const show=ws.slice(0,80);
+  $('list').innerHTML=show.map(w=>`<li><span class="l">${esc(LVNAME[w.lvl]||w.lvl)}</span><span class="nl">${esc(w.nl)}</span><span class="tr">${esc(w.tr)}</span><span class="lv" title="İlerleme">${[1,2,3,4,5].map(i=>`<i class="${i<=w.box?'on':''}"></i>`).join('')}</span>${isAdmin&&w.poolId?`<button class="unpool" data-pid="${esc(w.poolId)}">Havuzdan kaldır</button>`:''}<button class="del" data-id="${esc(sid(w))}" aria-label="Sil">✕</button></li>`).join('')||'<li>Kelime yok</li>'
+   +(ws.length>80?`<li class="more">${ws.length-80} kelime daha var, aramayı ya da seviye filtresini kullanın.</li>`:'');
+}
+function all(){renderCard();renderStats();renderLevels();renderList()}
+function msg(t){$('msg').textContent=t}
+
+function grade(g){
+  if(!cur||!shown)return;
+  if(!cur.seen){cur.seen=true;newLeft();st.newCount++}
+  again=again.filter(w=>w!==cur);
+  if(g===0){cur.box=0;cur.due=addDays(1);again.push(cur)}
+  else if(g===1){cur.due=addDays(Math.max(1,Math.ceil(STEPS[cur.box]/2)))}
+  else{cur.box=Math.min(5,cur.box+1);cur.due=addDays(STEPS[cur.box])}
+  save();shown=false;pick();renderCard();renderStats();renderLevels();
+  if($('q').value||$('ql').value)renderList();
+}
+function flip(){if(cur&&!shown){shown=true;renderCard()}}
+function speak(){try{const u=new SpeechSynthesisUtterance(cur.nl);u.lang='nl-NL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+// ---------- Olaylar: çalışma ----------
+$('card').addEventListener('click',e=>{
+  if(e.target.id==='say'){e.stopPropagation();speak();return}
+  flip();
+});
+$('card').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}});
+let tx=null,ty=null;
+$('card').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$('card').addEventListener('touchend',e=>{
+  if(tx===null||!shown)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)grade(dx>0?2:0);
+});
+document.addEventListener('keydown',e=>{if(!shown||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='1')grade(0);if(e.key==='2')grade(1);if(e.key==='3')grade(2)});
+$('grade').addEventListener('click',e=>{const b=e.target.closest('button');if(b)grade(+b.dataset.g)});
+const setDir=d=>{st.dir=d;$('dNL').setAttribute('aria-pressed',d==='nl');$('dTR').setAttribute('aria-pressed',d==='tr');save();shown=false;renderCard()};
+$('dNL').onclick=()=>setDir('nl');$('dTR').onclick=()=>setDir('tr');
+$('lvls').addEventListener('change',e=>{const l=e.target.dataset.l;if(!l)return;st.levels[l]=e.target.checked;save();refreshCur();all()});
+$('npd').value=String(st.npd);
+$('npd').addEventListener('change',e=>{st.npd=+e.target.value;save();if(!cur)pick();all()});
+$('q').addEventListener('input',renderList);$('ql').addEventListener('change',renderList);
+
+// ---------- Liste: silme / havuzdan kaldırma ----------
+$('list').addEventListener('click',async e=>{
+  const up=e.target.closest('.unpool');
+  if(up){
+    if(up.dataset.ok!=='1'){up.dataset.ok='1';up.textContent='Emin misiniz?';setTimeout(()=>{up.dataset.ok='';up.textContent='Havuzdan kaldır'},3000);return}
+    up.disabled=true;
+    const {error}=await sb.from('words').delete().eq('id',up.dataset.pid);
+    if(error){msg('Kaldırılamadı: '+error.message);up.disabled=false;return}
+    msg('Kelime ortak havuzdan kaldırıldı.');syncPool();return;
+  }
+  const b=e.target.closest('.del');if(!b)return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sil?';setTimeout(()=>{b.dataset.ok='';b.textContent='✕'},2500);return}
+  const w=st.words.find(x=>sid(x)===b.dataset.id);if(!w)return;
+  if(w.lvl==='Topluluk'&&w.poolId)st.hiddenPool.push(w.poolId); // bir sonraki eşitlemede geri gelmesin
+  st.words=st.words.filter(x=>x!==w);
+  refreshCur();save();all();
+});
+
+// ---------- Yedek ----------
+$('exp').onclick=async()=>{const t=JSON.stringify(st);try{await navigator.clipboard.writeText(t);msg('Yedek panoya kopyalandı.')}catch(e){$('impBox').hidden=false;$('impTxt').value=t;msg('Kopyalanamadı; metni kutudan elle kopyalayın.')}};
+$('impT').onclick=()=>{$('impBox').hidden=!$('impBox').hidden};
+$('imp').onclick=()=>{
+  try{let s=JSON.parse($('impTxt').value);if(Array.isArray(s))s={words:s};if(!s||!Array.isArray(s.words))throw 0;
+    s.words=s.words.filter(x=>x&&x.nl&&x.tr).map((x,i)=>({id:x.id||Date.now()+i,nl:String(x.nl),tr:String(x.tr),ex:String(x.ex||''),box:Math.min(5,Math.max(0,+x.box||0)),due:+x.due||0,seen:x.seen!==false,lvl:LVNAME[x.lvl]?x.lvl:'Kendi',poolId:x.poolId||undefined}));
+    if(!s.words.length)throw 0;
+    st=s;normalize();save();again=[];shown=false;$('npd').value=String(st.npd);pick();all();$('impBox').hidden=true;msg(st.words.length+' kelime yüklendi.');syncPool();
+  }catch(e){msg('Yedek okunamadı, metni kontrol edin.')}
+};
+$('reset').onclick=e=>{
+  const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Emin misiniz?';setTimeout(()=>{b.dataset.ok='';b.textContent='İlerlemeyi sıfırla'},3000);return}
+  st.words.forEach(w=>{w.box=0;if(w.lvl==='Kendi'){w.due=today();w.seen=true}else{w.seen=false;w.due=0}});st.newCount=0;save();again=[];shown=false;pick();all();b.dataset.ok='';b.textContent='İlerlemeyi sıfırla';msg('İlerleme sıfırlandı.');
+};
+
+// ---------- Ortak havuz (Supabase) ----------
+const CFG=window.KELIME_CONFIG||{};
+let sb=null,isAdmin=false;
+try{if(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY)}catch(e){sb=null}
+const net=t=>{$('net').textContent=t};
+
+function mergePool(P){
+  const ids=new Set(P.map(p=>p.id));
+  const hidden=new Set(st.hiddenPool);
+  const byPool=new Map(st.words.filter(w=>w.poolId).map(w=>[w.poolId,w]));
+  const byNl=new Map(st.words.map(w=>[w.nl.toLowerCase(),w]));
+  let added=0;
+  for(const p of P){
+    if(!p||typeof p.nl!=='string'||typeof p.tr!=='string')continue;
+    const w=byPool.get(p.id);
+    if(w){if(w.lvl==='Topluluk'){w.nl=p.nl;w.tr=p.tr;w.ex=p.ex||''}continue}
+    if(hidden.has(p.id))continue;
+    const same=byNl.get(p.nl.toLowerCase());
+    if(same){same.poolId=p.id;continue}
+    const nw={id:'p_'+p.id,poolId:p.id,nl:p.nl,tr:p.tr,ex:p.ex||'',box:0,due:0,seen:false,lvl:'Topluluk'};
+    st.words.push(nw);byNl.set(p.nl.toLowerCase(),nw);added++;
+  }
+  // Havuzdan kaldırılanlar
+  st.words=st.words.filter(w=>!(w.lvl==='Topluluk'&&w.poolId&&!ids.has(w.poolId)));
+  st.words.forEach(w=>{if(w.poolId&&!ids.has(w.poolId))delete w.poolId});
+  st.hiddenPool=st.hiddenPool.filter(id=>ids.has(id));
+  return added;
+}
+
+async function syncPool(){
+  if(!sb){net('Ortak havuz bağlı değil (config.js boş). Uygulama yine de çalışır.');return}
+  net('Ortak havuza bağlanılıyor…');
+  const {data,error}=await sb.from('words').select('id,nl,tr,ex').eq('status','approved').order('approved_at',{ascending:true}).limit(5000);
+  if(error){net('Ortak havuza ulaşılamadı; kendi kelimelerinizle devam edebilirsiniz.');return}
+  const added=mergePool(data||[]);
+  save();refreshCur();if(!cur)pick();all();
+  net(`Ortak havuz: ${data.length} kelime`+(added?` · ${added} yeni kelime geldi`:''));
+}
+
+async function currentUser(){const {data}=await sb.auth.getSession();return data&&data.session?data.session.user:null}
+async function ensureUser(){
+  const u=await currentUser();if(u)return u;
+  const {data,error}=await sb.auth.signInAnonymously();
+  if(error)throw error;
+  return data.user;
+}
+
+async function refreshMine(){
+  if(!sb)return;
+  const u=await currentUser();if(!u||isAdmin)return;
+  const {data,error}=await sb.from('words').select('status').eq('created_by',u.id);
+  if(error||!data||!data.length)return;
+  const p=data.filter(x=>x.status==='pending').length,a=data.length-p;
+  $('mine').textContent=`Önerileriniz: ${a} onaylandı, ${p} onay bekliyor.`;
+}
+
+$('add').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const nl=$('fNL').value.trim(),tr=$('fTR').value.trim(),ex=$('fEx').value.trim();if(!nl||!tr)return;
+  const toPool=$('fPool').checked;
+  const exists=st.words.some(w=>w.nl.toLowerCase()===nl.toLowerCase());
+  if(!exists){st.words.unshift({id:Date.now(),nl,tr,ex,box:0,due:today(),seen:true,lvl:'Kendi'});save();if(!cur)pick();all()}
+  $('add').reset();$('fPool').checked=true;$('fNL').focus();
+  if(!toPool||!sb){$('mine').textContent=exists?`“${nl}” zaten kartlarınızda.`:`“${nl}” kartlarınıza eklendi.`;return}
+  const btn=$('fBtn');btn.disabled=true;
+  try{
+    await ensureUser();
+    const row=isAdmin?{nl,tr,ex,status:'approved',approved_at:new Date().toISOString()}:{nl,tr,ex};
+    const {error}=await sb.from('words').insert(row);
+    if(error){
+      if(error.code==='23505')$('mine').textContent=`“${nl}” ortak havuzda zaten var.`;
+      else $('mine').textContent='Öneri gönderilemedi: '+error.message;
+    }else{
+      $('mine').textContent=isAdmin?`“${nl}” doğrudan ortak havuza eklendi.`:`“${nl}” kartlarınıza eklendi ve onay için gönderildi. Teşekkürler!`;
+      if(isAdmin)syncPool();else refreshMine();
+    }
+  }catch(err){
+    $('mine').textContent='Öneri gönderilemedi. Yöneticinin Supabase\'de anonim girişi açması gerekiyor olabilir.';
+  }finally{btn.disabled=false}
+});
+
+// ---------- Yönetici ----------
+async function checkAdmin(){
+  if(!sb)return;
+  const u=await currentUser();
+  if(!u||u.is_anonymous){isAdmin=false;$('adminSec').hidden=true;renderList();return}
+  const {data,error}=await sb.rpc('is_admin');
+  isAdmin=!error&&data===true;
+  $('adminSec').hidden=!isAdmin;$('loginSec').hidden=true;
+  $('adminLink').textContent=isAdmin?'Yönetici paneli':'Yönetici girişi';
+  if(isAdmin)loadPending();
+  renderList();
+}
+
+async function loadPending(){
+  $('pendInfo').textContent='Yükleniyor…';
+  const {data,error}=await sb.from('words').select('id,nl,tr,ex,created_at').eq('status','pending').order('created_at',{ascending:true}).limit(500);
+  if(error){$('pendInfo').textContent='Yüklenemedi: '+error.message;return}
+  $('pendInfo').textContent=data.length?`${data.length} öneri onay bekliyor.`:'Onay bekleyen öneri yok.';
+  const poolNl=new Set(st.words.filter(w=>w.poolId).map(w=>w.nl.toLowerCase()));
+  $('pend').innerHTML=data.map(p=>`<li data-id="${esc(p.id)}"><input type="text" class="pNl" value="${esc(p.nl)}" aria-label="Flemenkçe" maxlength="80"><input type="text" class="pTr" value="${esc(p.tr)}" aria-label="Türkçe" maxlength="120"><input type="text" class="pEx" value="${esc(p.ex||'')}" aria-label="Örnek" placeholder="örnek cümle" maxlength="200"><button class="ok" data-a="ok">Onayla</button><button class="bad" data-a="no">Reddet</button>${poolNl.has(String(p.nl).toLowerCase())?'<span class="dup">Bu kelime havuzda zaten var — reddetmeniz önerilir.</span>':''}</li>`).join('');
+}
+
+$('pend').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const li=b.closest('li'),id=li.dataset.id;
+  li.querySelectorAll('button').forEach(x=>x.disabled=true);
+  let error;
+  if(b.dataset.a==='ok'){
+    const nl=li.querySelector('.pNl').value.trim(),tr=li.querySelector('.pTr').value.trim(),ex=li.querySelector('.pEx').value.trim();
+    if(!nl||!tr){li.querySelectorAll('button').forEach(x=>x.disabled=false);return}
+    ({error}=await sb.from('words').update({nl,tr,ex,status:'approved',approved_at:new Date().toISOString()}).eq('id',id));
+    if(error&&error.code==='23505'){alertRow(li,'Bu kelime havuzda zaten var. Reddedebilirsiniz.');return}
+  }else{
+    ({error}=await sb.from('words').delete().eq('id',id));
+  }
+  if(error){alertRow(li,'Olmadı: '+error.message);return}
+  li.remove();
+  const left=$('pend').children.length;
+  $('pendInfo').textContent=left?`${left} öneri onay bekliyor.`:'Onay bekleyen öneri yok.';
+  if(b.dataset.a==='ok')syncPool();
+});
+function alertRow(li,t){
+  li.querySelectorAll('button').forEach(x=>x.disabled=false);
+  let s=li.querySelector('.dup');if(!s){s=document.createElement('span');s.className='dup';li.appendChild(s)}
+  s.textContent=t;
+}
+$('pendRefresh').onclick=()=>loadPending();
+$('logout').onclick=async()=>{await sb.auth.signOut();isAdmin=false;$('adminSec').hidden=true;$('adminLink').textContent='Yönetici girişi';renderList()};
+$('adminLink').onclick=()=>{
+  if(isAdmin){$('adminSec').scrollIntoView({behavior:'smooth'});return}
+  $('loginSec').hidden=!$('loginSec').hidden;if(!$('loginSec').hidden)$('lEmail').focus();
+};
+$('login').addEventListener('submit',async e=>{
+  e.preventDefault();$('lMsg').textContent='Giriş yapılıyor…';
+  const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
+  if(error){$('lMsg').textContent='Giriş başarısız: '+error.message;return}
+  $('lPass').value='';
+  await checkAdmin();
+  $('lMsg').textContent=isAdmin?'':'Bu hesap yönetici değil.';
+  if(!isAdmin)$('loginSec').hidden=false;
+});
+
+// ---------- Başlat ----------
+setDir(st.dir||'nl');pick();all();
+if(sb){$('adminLink').hidden=false;syncPool();checkAdmin().then(refreshMine)}
+else net('Ortak havuz bağlı değil (config.js boş). Uygulama yine de çalışır.');
+}
+</script>
+</body>
+</html>
